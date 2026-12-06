@@ -5,6 +5,8 @@ import type { Attachment as FileInfo } from '@shared/types'
 import { cancelTranscription, transcribeInto, watchTranscription } from '../../data/voice'
 import { onAndroid } from '../../lib/phone'
 import { BLK_SVG, createActionBtn, createDragHandle, createMoveDeleteControls } from './blockActions'
+import { canCropMime } from './cropMath'
+import { openCropper } from './cropper'
 
 const files = window.veyra.files
 
@@ -211,6 +213,7 @@ export const AttachmentNode = Node.create<{ enabled: boolean }>({
       const posOf = () => (typeof getPos === 'function' ? getPos() : undefined)
       const shortName = name.length > 34 ? `${name.slice(0, 32)}…` : name
       let unwatch: (() => void) | null = null
+      let closeCropper: (() => void) | null = null
       let dragCleanup: (() => void) | null = null
       // A shared note's file: a copy is saved where you choose (there's no file on this device to open).
       const open = () => (isRemoteFile(id) ? download(id, name, mime) : files.open(id)).catch((e: unknown) => report(clean(e, 'Couldn’t open it.')))
@@ -226,6 +229,24 @@ export const AttachmentNode = Node.create<{ enabled: boolean }>({
         t.textContent = `📎 ${name} isn’t on this computer`
         const controls = createMoveDeleteControls({ editor, getPos: posOf, label: 'Attachment' })
         dom.append(drag.el, t, controls)
+      }
+      const crop = async () => {
+        if (closeCropper) return
+        try {
+          const picture = new Blob([(await files.read(id)) as BlobPart], { type: mime })
+          const c = openCropper(picture, name, mime)
+          closeCropper = c.close
+          const out = await c.done.finally(() => (closeCropper = null))
+          if (!out || !editorAlive(editor)) return
+          const saved = await files.fromBytes(out.name, out.mime, out.bytes)
+          const pos = posOf()
+          if (typeof pos !== 'number' || !editorAlive(editor)) return
+          const here = editor.state.doc.nodeAt(pos)
+          if (here?.type.name !== 'attachment' || here.attrs.id !== id) return
+          editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...here.attrs, id: saved.id, name: saved.name, mime: saved.mime, size: saved.size }))
+        } catch (e) {
+          report(clean(e, 'Couldn’t crop that picture.'))
+        }
       }
       if (/^audio\//.test(mime)) {
         // A voice recording: a player, and Transcribe (offline, on this computer).
@@ -348,7 +369,13 @@ export const AttachmentNode = Node.create<{ enabled: boolean }>({
         dragCleanup = drag.destroy
         const openBtn = createActionBtn('blk-open', 'Open image', BLK_SVG.open, () => void open())
         const controls = createMoveDeleteControls({ editor, getPos: posOf, label: 'Image' })
-        bar.append(drag.el, openBtn, controls)
+        bar.append(drag.el, openBtn)
+        // Crop: the cropped picture is saved as a new file and takes this one's place (undo brings the old one back).
+        if (canAttach(editor) && editor.isEditable && !isRemoteFile(id) && canCropMime(mime)) {
+          const cropBtn = createActionBtn('blk-crop', 'Crop image', BLK_SVG.crop, () => void crop())
+          bar.append(cropBtn)
+        }
+        bar.append(controls)
         dom.append(img, bar)
       } else {
         const pdf = isPdf(mime, name)
@@ -379,6 +406,7 @@ export const AttachmentNode = Node.create<{ enabled: boolean }>({
           e.type === 'dblclick' ||
           !!(e.target as HTMLElement)?.closest?.('.att-open, audio, .att-player, .blk-controls, .blk-float, .blk-btn'),
         destroy: () => {
+          closeCropper?.()
           unwatch?.()
           dragCleanup?.()
         }
