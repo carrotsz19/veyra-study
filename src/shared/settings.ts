@@ -101,7 +101,8 @@ export interface AppSettings {
   noteTemplate: NoteTemplate
   noteFont: NoteFont
   noteCover: 'none' | 'random' | string
-  noteWidth: 'narrow' | 'normal' | 'wide'
+  /** How wide a note's text runs. 'full' spreads it across the whole page. */
+  noteWidth: 'narrow' | 'normal' | 'wide' | 'full'
   noteSize: number
   spellcheck: boolean
   showWordCount: boolean
