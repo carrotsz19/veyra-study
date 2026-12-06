@@ -15,6 +15,7 @@
 .note-page.width-narrow .note-sheet { max-width: 620px; }
 .note-page.width-wide .note-sheet { max-width: 1040px; }
 .note-page.width-wide.layout-cornell .note-sheet { max-width: 1200px; }
+.note-page.width-full .note-sheet { max-width: none; }
 .note-scroll { flex: 1; overflow-y: auto; }
 .note-cover { height: 132px; position: relative; }
 .note-cover::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.06)); }

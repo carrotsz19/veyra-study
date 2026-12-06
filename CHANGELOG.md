@@ -10,6 +10,7 @@ picked automatically. They come after the older 1.0.x numbers.
 ## Unreleased
 
 - **Crop photos in notes:** hover a picture in a note and choose the crop button. Drag the box or its corners, or pick a shape (Square, 4:3, 3:4, 16:9), then press Crop. Undo brings the original back.
+- **Full-width notes:** a new **Full** page width lets a note's text spread across the whole page so more words fit on each line. Pick it in Settings → Notes → Page width, or straight from a note's `•••` menu.
 
 ## 26.11.5
 

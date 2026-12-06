@@ -423,6 +423,21 @@ function PageMenu({
           </button>
         ))}
       </div>
+      <h2>Page width</h2>
+      <div className="seg" style={{ display: 'flex' }} title="Applies to all notes">
+        {(
+          [
+            ['narrow', 'Narrow'],
+            ['normal', 'Default'],
+            ['wide', 'Wide'],
+            ['full', 'Full']
+          ] as const
+        ).map(([v, l]) => (
+          <button key={v} aria-selected={s.noteWidth === v} onClick={() => setSetting({ noteWidth: v })} style={{ flex: 1 }}>
+            {l}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
