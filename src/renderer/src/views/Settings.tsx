@@ -727,8 +727,8 @@ function Notes() {
         </Row>
       </Group>
       <Group title="Pages">
-        <Row label="Page width" keywords="column wide narrow">
-          <Choice label="Page width" value={s.noteWidth} onChange={(noteWidth) => set({ noteWidth })} options={[['narrow', 'Narrow'], ['normal', 'Default'], ['wide', 'Wide']]} />
+        <Row label="Page width" hint="How far text spreads across the page. Full uses the whole width, so more words fit on each line." keywords="column wide narrow full width spread margins line length">
+          <Choice label="Page width" value={s.noteWidth} onChange={(noteWidth) => set({ noteWidth })} options={[['narrow', 'Narrow'], ['normal', 'Default'], ['wide', 'Wide'], ['full', 'Full']]} />
         </Row>
         <Row label="Text size" keywords="font size bigger">
           <Stepper label="note text size" value={s.noteSize} min={13} max={22} unit="px" onChange={(noteSize) => set({ noteSize })} />

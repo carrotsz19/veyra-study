@@ -9,6 +9,11 @@ picked automatically. They come after the older 1.0.x numbers.
 
 ## Unreleased
 
+- **Crop photos in notes:** hover a picture in a note and choose the crop button. Drag the box or its corners, or pick a shape (Square, 4:3, 3:4, 16:9), then press Crop. Undo brings the original back.
+- **Full-width notes:** a new **Full** page width lets a note's text spread across the whole page so more words fit on each line. Pick it in Settings → Notes → Page width, or straight from a note's `•••` menu.
+
+## 26.11.5
+
 - **Export notes to PDF and Word (.docx):** alongside Markdown, you can now export any note — or several selected notes at once — as a formatted PDF or Word (`.docx`) document from the note's `•••` menu, right-click menu, or multi-select bar. Headings, formatting, highlights, checklists, callouts, question toggles, tables, code blocks, Cornell layouts, drawings, and attached images are preserved.
 - **Update checks no longer fail while a new version is going out:** a new release now only shows up once all its files are uploaded, and if you check during those few minutes, Veyra says an update is being published instead of "Couldn't check for updates."
 - **Search stays at the top of the sidebar:** the Search box above the tabs no longer scrolls away with your subjects.
