@@ -7,7 +7,7 @@ in Settings → Software update. Write new changes under "## Unreleased":
 Versions are year.month.release-in-that-month (26.11.1, 26.11.2, then 26.12.1),
 picked automatically. They come after the older 1.0.x numbers.
 
-## Unreleased
+## 26.12.2
 
 - **Safer shared notes and attachments:** Veyra now opens documents, pictures, sound, video and archives directly, and shows any other kind of file in its folder instead. Files you save from a shared note keep their real name and type, and links in notes only open websites and email addresses.
 
