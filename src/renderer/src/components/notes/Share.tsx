@@ -473,7 +473,7 @@ export function SharedPane({ pick, who, onCopied, onRemoved, onBack }: { pick: S
       if (!id.startsWith('sf_')) return null
       try {
         const f = await readSharedFile(id)
-        return (await window.veyra.files.fromBytes(name || f.name, mime || f.mime, Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0)))).id
+        return await window.veyra.files.fromBytes(name || f.name, mime || f.mime, Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0)))
       } catch {
         return null
       }
@@ -482,8 +482,8 @@ export function SharedPane({ pick, who, onCopied, onRemoved, onBack }: { pick: S
     const latest = parseBody((await readShare(pick.id).catch(() => ({ content: JSON.stringify(open.body) }))).content)
     let cover = latest.cover ?? null
     if (cover?.startsWith('img:')) {
-      const id = await local(cover.slice(4), 'cover.jpg', 'image/jpeg')
-      cover = id ? `img:${id}` : null
+      const saved = await local(cover.slice(4), 'cover.jpg', 'image/jpeg')
+      cover = saved ? `img:${saved.id}` : null
     }
     const rec = await db.put('note', {
       title: open.title,

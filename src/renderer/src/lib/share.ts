@@ -1,4 +1,4 @@
-import type { Note } from '@shared/types'
+import type { Attachment, Note } from '@shared/types'
 import type { Editor } from '@tiptap/core'
 import { groupCall } from '../data/groups'
 import { setRemoteFiles } from '../components/notes/attachment'
@@ -77,14 +77,17 @@ export function serverFile(localId: string, name: string, mime: string): Promise
   return p
 }
 type Node = { type?: string; attrs?: Record<string, unknown>; content?: Node[] }
-/** A copy of a document with each attachment's id swapped (or left alone when swap gives null). */
-export async function swapFiles(doc: unknown, swap: (id: string, name: string, mime: string) => Promise<string | null>): Promise<unknown> {
+/**
+ * A copy of a document with each attachment swapped: for a new id, or for a whole saved file
+ * (its own name, type and size). Left alone when swap gives null.
+ */
+export async function swapFiles(doc: unknown, swap: (id: string, name: string, mime: string) => Promise<string | Attachment | null>): Promise<unknown> {
   const walk = async (n: Node): Promise<Node> => {
     if (!n || typeof n !== 'object') return n
     const out: Node = { ...n }
     if (n.type === 'attachment' && typeof n.attrs?.id === 'string') {
-      const id = await swap(n.attrs.id, String(n.attrs.name ?? 'File'), String(n.attrs.mime ?? ''))
-      if (id) out.attrs = { ...n.attrs, id }
+      const to = await swap(n.attrs.id, String(n.attrs.name ?? 'File'), String(n.attrs.mime ?? ''))
+      if (to) out.attrs = typeof to === 'string' ? { ...n.attrs, id: to } : { ...n.attrs, id: to.id, name: to.name, mime: to.mime, size: to.size }
     }
     if (Array.isArray(n.content)) out.content = await Promise.all(n.content.map(walk))
     return out

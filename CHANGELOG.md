@@ -7,6 +7,10 @@ in Settings → Software update. Write new changes under "## Unreleased":
 Versions are year.month.release-in-that-month (26.11.1, 26.11.2, then 26.12.1),
 picked automatically. They come after the older 1.0.x numbers.
 
+## Unreleased
+
+- **Safer shared notes and attachments:** Veyra now opens documents, pictures, sound, video and archives directly, and shows any other kind of file in its folder instead. Files you save from a shared note keep their real name and type, and links in notes only open websites and email addresses.
+
 ## 26.12.1
 
 - **Crop photos in notes:** hover a picture in a note and choose the crop button. Drag the box or its corners, or pick a shape (Square, 4:3, 3:4, 16:9), then press Crop. Undo brings the original back.

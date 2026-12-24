@@ -15,6 +15,7 @@ import { AttachmentDrop, AttachmentNode, attachFiles, canAttach } from './attach
 import { BlockItemControls } from './blockActions'
 import { startRecording } from '../../data/voice'
 import { Drawing } from './drawing'
+import { linkAllowed } from './linkRule'
 
 /* ---------- Callout: a tinted box with an emoji, for key ideas and definitions ---------- */
 export type CalloutTone = 'idea' | 'definition' | 'warning' | 'example'
@@ -213,7 +214,7 @@ export function noteExtensions(placeholder: string, slash = true, attach = true,
     BlockItemControls,
     ...(attach ? [AttachmentDrop] : []),
     // Editing together: Yjs keeps the history (the editor's own undo would undo other people's typing).
-    StarterKit.configure({ link: { openOnClick: false, autolink: true }, ...(collab ? { undoRedo: false as const } : {}) }),
+    StarterKit.configure({ link: { openOnClick: false, autolink: true, isAllowedUri: (url, { defaultValidate }) => linkAllowed(url, defaultValidate) }, ...(collab ? { undoRedo: false as const } : {}) }),
     ...(collab ? [Collaboration.configure({ document: collab.doc, field: collab.field })] : []),
     // Other people's cursors, with their name (like Google Docs).
     ...(collab?.caret ? [CollaborationCaret.configure({ provider: { awareness: collab.caret.awareness }, user: collab.caret.user })] : []),
