@@ -9,6 +9,7 @@ import { Directory, Filesystem } from '@capacitor/filesystem'
 import { FileOpener } from '@capacitor-community/file-opener'
 import type { Attachment } from '@shared/types'
 import { ON_WEB } from '@shared/channel'
+import { cleanName, isAppPackage } from '@shared/file-types'
 
 const DIR = 'attachments'
 const MAX = 150 * 1024 * 1024
@@ -42,7 +43,7 @@ function toB64(bytes: Uint8Array): string {
 
 export async function save(name: string, mime: string, bytes: Uint8Array): Promise<Attachment> {
   if (bytes.byteLength > MAX) throw new Error(`“${name}” is over 150 MB, which is too big to attach on the phone.`)
-  const clean = (String(name || '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '').trim() || 'File').slice(0, 160)
+  const clean = (cleanName(name) || 'File').slice(0, 160)
   const id = `${crypto.randomUUID()}.${extOf(clean)}`
   await Filesystem.writeFile({ path: `${DIR}/${id}`, data: toB64(bytes), directory: Directory.Data, recursive: true })
   return { id, name: clean, mime: MIME[extOf(clean)] ?? mime ?? 'application/octet-stream', size: bytes.byteLength }
@@ -85,6 +86,7 @@ export async function open(id: string): Promise<void> {
     setTimeout(() => URL.revokeObjectURL(u), 120_000)
     return
   }
+  if (isAppPackage(id)) throw new Error('Veyra doesn’t open Android apps from notes.')
   const { uri } = await Filesystem.getUri({ path: `${DIR}/${id}`, directory: Directory.Data })
   await FileOpener.open({ filePath: uri, contentType: MIME[extOf(id)], openWithDefault: true }).catch(() => {
     throw new Error('No app on this phone opens that kind of file.')

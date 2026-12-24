@@ -22,6 +22,7 @@ import { AiError, AiService } from './ai'
 import { LocalAi, LocalAiError } from './localai'
 import { GroupClient, GroupError } from './group'
 import { FileError, Files, registerFileScheme } from './files'
+import { isBundledPage } from './own-page'
 import { DriveError, GoogleDrive } from './drive'
 import { Sync } from './sync'
 import { VoiceError, Whisper } from './whisper'
@@ -517,7 +518,7 @@ const ownPage = (u: string): boolean => {
     const url = new URL(u)
     const dev = process.env['ELECTRON_RENDERER_URL']
     if (!app.isPackaged && dev && url.origin === new URL(dev).origin) return true
-    return url.protocol === 'file:' && /\/renderer\/index\.html$/.test(url.pathname)
+    return isBundledPage(u, join(__dirname, '../renderer/index.html'))
   } catch {
     return false
   }
