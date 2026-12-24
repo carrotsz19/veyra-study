@@ -10,6 +10,7 @@ import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync, st
 import { Readable } from 'node:stream'
 import { basename, extname, join, resolve, sep } from 'node:path'
 import { accountDir } from './account'
+import { cleanName, opensDirectly, typeToKeep } from '../shared/file-types'
 
 export interface Attachment {
   /** File name in the attachments folder: a UUID plus the extension. */
@@ -36,6 +37,19 @@ const MIME: Record<string, string> = {
 const extOf = (name: string) => extname(name).slice(1).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'bin'
 export const mimeOf = (name: string) => MIME[extOf(name)] ?? 'application/octet-stream'
 const EXT_FOR_MIME: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }
+
+/**
+ * Notes that a file came from somewhere else, the way browsers do, so Windows and Office check it
+ * before opening. Best effort: some drives can't store the mark.
+ */
+function markAsDownloaded(path: string): void {
+  if (process.platform !== 'win32') return
+  try {
+    writeFileSync(`${path}:Zone.Identifier`, '[ZoneTransfer]\r\nZoneId=3\r\n')
+  } catch {
+    /* not NTFS */
+  }
+}
 
 /** Must be called before app is ready. */
 export function registerFileScheme(): void {
@@ -111,19 +125,21 @@ export class Files {
     if (!(bytes instanceof Uint8Array)) throw new FileError('That couldn’t be pasted.')
     if (bytes.byteLength > MAX_PASTE) throw new FileError('That’s over 25 MB, which is too big to paste. Save it and attach the file instead.')
     const ext = EXT_FOR_MIME[mime] ?? extOf(name)
-    const clean = (String(name || '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '').trim() || `Pasted image.${ext}`).slice(0, 120)
+    const clean = (cleanName(name) || `Pasted image.${ext}`).slice(0, 120)
     const id = `${randomUUID()}.${ext}`
     writeFileSync(join(this.dir(), id), bytes)
-    return { id, name: clean, mime: MIME[ext] ?? mime ?? 'application/octet-stream', size: bytes.byteLength }
+    markAsDownloaded(join(this.dir(), id))
+    return { id, name: clean, mime: typeToKeep(ext, MIME[ext], mime), size: bytes.byteLength }
   }
 
   /** A file downloaded from somewhere else (Google Drive). */
   fromDownload(name: string, mime: string, bytes: Uint8Array): Attachment {
     if (bytes.byteLength > MAX_FILE) throw new FileError(`“${name}” is over 200 MB, which is too big to attach.`)
-    const clean = (String(name || '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '').trim() || 'File').slice(0, 160)
+    const clean = (cleanName(name) || 'File').slice(0, 160)
     const id = `${randomUUID()}.${extOf(clean)}`
     writeFileSync(join(this.dir(), id), bytes)
-    return { id, name: clean, mime: MIME[extOf(clean)] ?? mime ?? 'application/octet-stream', size: bytes.byteLength }
+    markAsDownloaded(join(this.dir(), id))
+    return { id, name: clean, mime: typeToKeep(extOf(clean), MIME[extOf(clean)], mime), size: bytes.byteLength }
   }
 
   async pick(): Promise<Attachment[]> {
@@ -135,6 +151,11 @@ export class Files {
   async open(id: string): Promise<void> {
     const p = this.pathOf(id)
     if (!p || !existsSync(p)) throw new FileError('That file isn’t on this computer.')
+    // Going by the stored file, not the name in the note: that can come from someone else.
+    if (!opensDirectly(id)) {
+      shell.showItemInFolder(p)
+      throw new FileError(`Veyra doesn’t open .${extOf(id)} files, because some can run as programs. It’s selected in the folder that just opened: only open it if you trust who it came from.`)
+    }
     const err = await shell.openPath(p)
     if (err) throw new FileError('No app on this computer opens that kind of file.')
   }
